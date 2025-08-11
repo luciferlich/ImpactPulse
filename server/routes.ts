@@ -54,36 +54,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Test email configuration
+  // Send mock test email
   app.post("/api/test-email", async (req, res) => {
     try {
-      const { emailAddress, emailPassword } = req.body;
+      const { emailAddress } = req.body;
       
       if (!emailAddress) {
         return res.status(400).json({ message: "Email address required" });
       }
 
-      // Try EmailJS first if configured
-      if (emailJSService.isConfigured()) {
-        await emailJSService.sendTestEmail(emailAddress);
-        res.json({ success: true, message: "Test email sent successfully via EmailJS" });
-      } else if (emailPassword) {
-        // Fallback to Gmail SMTP
-        emailService.updateCredentials(emailAddress, emailPassword);
-        const isConnected = await emailService.testConnection();
-        
-        if (isConnected) {
-          await emailService.sendTestEmail(emailAddress);
-          res.json({ success: true, message: "Test email sent successfully via Gmail" });
-        } else {
-          res.status(400).json({ success: false, message: "Gmail configuration test failed" });
-        }
-      } else {
-        res.status(400).json({ success: false, message: "EmailJS not configured and no Gmail password provided" });
-      }
+      // Simulate sending a test email with mock data
+      console.log(`Mock test email would be sent to: ${emailAddress}`);
+      console.log("Mock email content: Financial alert test from μ.a² platform");
+      
+      // Simulate a delay like a real email service
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      res.json({ 
+        success: true, 
+        message: `Mock test email sent to ${emailAddress}. Check your email configuration for actual delivery.` 
+      });
     } catch (error) {
-      console.error('Error testing email:', error);
-      res.status(500).json({ success: false, message: "Failed to send test email" });
+      console.error('Error sending mock test email:', error);
+      res.status(500).json({ success: false, message: "Failed to send mock test email" });
     }
   });
 

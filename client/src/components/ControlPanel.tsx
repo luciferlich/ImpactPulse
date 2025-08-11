@@ -154,51 +154,32 @@ export function ControlPanel() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 mb-4">
-            <p className="text-sm text-blue-200">
-              <strong>Using EmailJS:</strong> No app passwords needed! Just provide your email address for notifications.
-              <br />
-              <span className="text-xs text-blue-300">Configure EmailJS secrets for full functionality</span>
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="email">Your Email Address</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="your.email@domain.com"
-                value={emailAddress}
-                onChange={(e) => setEmailAddress(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="password">Gmail App Password (Optional)</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Only if EmailJS not configured"
-                value={emailPassword}
-                onChange={(e) => setEmailPassword(e.target.value)}
-              />
-            </div>
+          <div>
+            <Label htmlFor="email">Your Email Address</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="your.email@domain.com"
+              value={emailAddress}
+              onChange={(e) => setEmailAddress(e.target.value)}
+            />
           </div>
           <div className="flex space-x-2">
             <Button
               onClick={() => {
                 if (emailAddress) {
-                  testEmailMutation.mutate({ emailAddress, emailPassword });
-                  // Update settings with new credentials
+                  testEmailMutation.mutate({ emailAddress, emailPassword: "" });
+                  // Update settings with new email
                   updateSettingsMutation.mutate({ 
                     emailAddress, 
-                    emailPassword 
+                    emailPassword: "" 
                   });
                 }
               }}
               disabled={!emailAddress || testEmailMutation.isPending}
               className="flex-1"
             >
-              {testEmailMutation.isPending ? "Testing..." : "Test Email Configuration"}
+              {testEmailMutation.isPending ? "Sending..." : "Send Test Email"}
             </Button>
             <Button
               onClick={() => forceScanMutation.mutate()}
