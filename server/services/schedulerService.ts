@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { NewsService } from './newsService';
-import { TwitterService } from './twitterService';
+
 import { SentimentService } from './sentimentService';
 import { EmailService } from './emailService';
 import { EmailJSService } from './emailJSService';
@@ -8,7 +8,7 @@ import { storage } from '../storage';
 
 export class SchedulerService {
   private newsService: NewsService;
-  private twitterService: TwitterService;
+
   private sentimentService: SentimentService;
   private emailService: EmailService;
   private emailJSService: EmailJSService;
@@ -16,7 +16,7 @@ export class SchedulerService {
 
   constructor() {
     this.newsService = new NewsService();
-    this.twitterService = new TwitterService();
+
     this.sentimentService = new SentimentService();
     this.emailService = new EmailService();
     this.emailJSService = new EmailJSService();
@@ -101,47 +101,7 @@ export class SchedulerService {
         await this.sendNotifications(alert, settings);
       }
 
-      // Get Trump tweets
-      const tweets = await this.twitterService.getTrumpTweets();
-      console.log(`Found ${tweets.length} tweets`);
 
-      for (const tweet of tweets) {
-        // Skip if we've already processed this tweet
-        if (await storage.alertExists(tweet.id, 'twitter')) {
-          continue;
-        }
-
-        // Only process market-relevant tweets
-        if (!this.twitterService.isMarketRelevant(tweet.text)) {
-          continue;
-        }
-
-        const sentiment = this.sentimentService.analyzeSentiment('TRUMP TWEET', tweet.text);
-        const impact = this.sentimentService.calculateImpact('TRUMP TWEET', tweet.text, 'twitter');
-        const assets = this.twitterService.getRelevantAssets(tweet.text);
-
-        // Filter by enabled assets
-        const relevantAssets = assets.filter(asset => settings.assetsEnabled[asset]);
-        if (relevantAssets.length === 0) {
-          continue;
-        }
-
-        const alert = await storage.createAlert({
-          title: 'TRUMP TWEET',
-          content: tweet.text,
-          source: 'twitter',
-          sourceId: tweet.id,
-          sentiment,
-          impact,
-          assets: relevantAssets,
-          timestamp: new Date(tweet.created_at),
-        });
-
-        console.log(`Created tweet alert: ${alert.content.substring(0, 50)}... (${alert.sentiment}, ${alert.impact})`);
-
-        // Send notifications
-        await this.sendNotifications(alert, settings);
-      }
 
     } catch (error) {
       console.error('Error in scheduled scan:', error);

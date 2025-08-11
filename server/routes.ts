@@ -106,8 +106,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({
         newsApi: process.env.NEWS_API_KEY ? 'connected' : 'disconnected',
-        twitterApi: process.env.TWITTER_BEARER_TOKEN ? 'connected' : 'disconnected',
-        emailSmtp: settings?.emailAddress && settings?.emailPassword ? 'ready' : 'not_configured',
+        emailSmtp: settings?.emailAddress ? 'ready' : 'not_configured',
+        emailJS: process.env.EMAILJS_SERVICE_ID && process.env.EMAILJS_TEMPLATE_ID ? 'connected' : 'disconnected',
         lastScan: settings?.lastScanTime,
         nextScan: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes from now
         recentAlertCount: alerts.length,

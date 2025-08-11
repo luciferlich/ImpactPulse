@@ -10,7 +10,7 @@ export function Header() {
     refetchInterval: 30000, // Update every 30 seconds
   });
 
-  const isConnected = status?.newsApi === 'connected' || status?.twitterApi === 'connected';
+  const isConnected = status?.newsApi === 'connected';
 
   return (
     <header className="glass border-b">

@@ -54,11 +54,11 @@ export function SystemStatus() {
             </div>
             
             <div className="flex items-center justify-between">
-              <span className="text-sm">Twitter/X Monitor</span>
+              <span className="text-sm">EmailJS Service</span>
               <div className="flex items-center space-x-2">
-                <div className={`status-indicator ${getStatusClass(status.twitterApi)}`}></div>
+                <div className={`status-indicator ${getStatusClass(status.emailJS)}`}></div>
                 <span className="text-xs text-muted-foreground">
-                  {getStatusText(status.twitterApi)}
+                  {getStatusText(status.emailJS)}
                 </span>
               </div>
             </div>
