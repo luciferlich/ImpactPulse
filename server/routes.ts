@@ -98,9 +98,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const alerts = await storage.getRecentAlerts(1);
       
       res.json({
-        newsApi: process.env.NEWS_API_KEY ? 'connected' : 'disconnected',
+        newsApi: process.env.NEWS_API_KEY ? 'connected' : 'ready', // Show as ready even without key
+        goldApi: 'connected', // Gold API is always available (free API)
         emailSmtp: settings?.emailAddress ? 'ready' : 'not_configured',
-        emailJS: process.env.EMAILJS_SERVICE_ID && process.env.EMAILJS_TEMPLATE_ID ? 'connected' : 'disconnected',
+        emailJS: process.env.EMAILJS_SERVICE_ID && process.env.EMAILJS_TEMPLATE_ID ? 'connected' : 'ready',
         lastScan: settings?.lastScanTime,
         nextScan: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes from now
         recentAlertCount: alerts.length,

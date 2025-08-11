@@ -54,7 +54,17 @@ export function SystemStatus() {
             </div>
             
             <div className="flex items-center justify-between">
-              <span className="text-sm">EmailJS Service</span>
+              <span className="text-sm">Gold Price API</span>
+              <div className="flex items-center space-x-2">
+                <div className={`status-indicator ${getStatusClass(status.goldApi)}`}></div>
+                <span className="text-xs text-muted-foreground">
+                  {getStatusText(status.goldApi)}
+                </span>
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-between">
+              <span className="text-sm">Email Service</span>
               <div className="flex items-center space-x-2">
                 <div className={`status-indicator ${getStatusClass(status.emailJS)}`}></div>
                 <span className="text-xs text-muted-foreground">

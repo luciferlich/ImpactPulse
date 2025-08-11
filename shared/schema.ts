@@ -23,7 +23,7 @@ export const settings = pgTable("settings", {
   browserEnabled: boolean("browser_enabled").default(false),
   emailAddress: text("email_address"),
   emailPassword: text("email_password"),
-  assetsEnabled: jsonb("assets_enabled").notNull().$type<Record<string, boolean>>().default({"USD": true, "BTC": true, "ETH": true}),
+  assetsEnabled: jsonb("assets_enabled").notNull().$type<Record<string, boolean>>().default({"USD": true, "BTC": true, "ETH": true, "GOLD": true}),
   lastScanTime: timestamp("last_scan_time"),
   updatedAt: timestamp("updated_at").default(sql`now()`).notNull(),
 });

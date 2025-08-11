@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { NewsService } from './newsService';
-
+import { GoldService } from './goldService';
 import { SentimentService } from './sentimentService';
 import { EmailService } from './emailService';
 import { EmailJSService } from './emailJSService';
@@ -8,7 +8,7 @@ import { storage } from '../storage';
 
 export class SchedulerService {
   private newsService: NewsService;
-
+  private goldService: GoldService;
   private sentimentService: SentimentService;
   private emailService: EmailService;
   private emailJSService: EmailJSService;
@@ -16,7 +16,7 @@ export class SchedulerService {
 
   constructor() {
     this.newsService = new NewsService();
-
+    this.goldService = new GoldService();
     this.sentimentService = new SentimentService();
     this.emailService = new EmailService();
     this.emailJSService = new EmailJSService();
@@ -101,7 +101,46 @@ export class SchedulerService {
         await this.sendNotifications(alert, settings);
       }
 
+      // Monitor gold prices
+      const currentGoldPrice = await this.goldService.getCurrentGoldPrice();
+      if (currentGoldPrice && settings.assetsEnabled.GOLD) {
+        // Check for significant price movements
+        const lastGoldAlert = await storage.getLastAlertBySource('gold');
+        let shouldCreateAlert = false;
+        
+        if (!lastGoldAlert) {
+          shouldCreateAlert = true; // First time checking
+        } else {
+          // Extract previous price from last alert content
+          const prevPriceMatch = lastGoldAlert.content.match(/\$([0-9,]+\.?[0-9]*)/);
+          const previousPrice = prevPriceMatch ? parseFloat(prevPriceMatch[1].replace(',', '')) : 0;
+          
+          if (this.goldService.isSignificantPriceMove(currentGoldPrice.price, previousPrice)) {
+            shouldCreateAlert = true;
+          }
+        }
 
+        if (shouldCreateAlert) {
+          const sentiment = this.goldService.analyzePriceMovement(currentGoldPrice.change);
+          const impact = this.goldService.calculateImpact(currentGoldPrice.changePercent);
+          
+          const alert = await storage.createAlert({
+            title: `Gold Price Alert: $${currentGoldPrice.price.toFixed(2)}/oz`,
+            content: `Gold price: $${currentGoldPrice.price.toFixed(2)} (${currentGoldPrice.change > 0 ? '+' : ''}${currentGoldPrice.change.toFixed(2)}, ${currentGoldPrice.changePercent > 0 ? '+' : ''}${currentGoldPrice.changePercent.toFixed(2)}%)`,
+            source: 'gold',
+            sourceId: currentGoldPrice.id,
+            sentiment,
+            impact,
+            assets: ['GOLD'],
+            timestamp: currentGoldPrice.timestamp,
+          });
+
+          console.log(`Created gold alert: ${alert.title} (${alert.sentiment}, ${alert.impact})`);
+
+          // Send notifications
+          await this.sendNotifications(alert, settings);
+        }
+      }
 
     } catch (error) {
       console.error('Error in scheduled scan:', error);

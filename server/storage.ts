@@ -8,6 +8,7 @@ export interface IStorage {
   createAlert(alert: InsertAlert): Promise<Alert>;
   alertExists(sourceId: string, source: string): Promise<boolean>;
   markAlertProcessed(id: string): Promise<void>;
+  getLastAlertBySource(source: string): Promise<Alert | null>;
   
   // Settings
   getSettings(): Promise<Settings | undefined>;
@@ -61,6 +62,14 @@ export class MemStorage implements IStorage {
     }
   }
 
+  async getLastAlertBySource(source: string): Promise<Alert | null> {
+    const alerts = Array.from(this.alerts.values())
+      .filter(alert => alert.source === source)
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    
+    return alerts.length > 0 ? alerts[0] : null;
+  }
+
   async getSettings(): Promise<Settings | undefined> {
     if (!this.settings) {
       return this.initializeSettings();
@@ -91,7 +100,7 @@ export class MemStorage implements IStorage {
         browserEnabled: false,
         emailAddress: null,
         emailPassword: null,
-        assetsEnabled: { "USD": true, "BTC": true, "ETH": true },
+        assetsEnabled: { "USD": true, "BTC": true, "ETH": true, "GOLD": true },
         lastScanTime: null,
         updatedAt: new Date(),
       };
