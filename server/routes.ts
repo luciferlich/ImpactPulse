@@ -4,10 +4,12 @@ import { storage } from "./storage";
 import { updateSettingsSchema } from "@shared/schema";
 import { SchedulerService } from "./services/schedulerService";
 import { EmailService } from "./services/emailService";
+import { EmailJSService } from "./services/emailJSService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const schedulerService = new SchedulerService();
   const emailService = new EmailService();
+  const emailJSService = new EmailJSService();
 
   // Start the scheduler
   schedulerService.start();
@@ -57,18 +59,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { emailAddress, emailPassword } = req.body;
       
-      if (!emailAddress || !emailPassword) {
-        return res.status(400).json({ message: "Email address and password required" });
+      if (!emailAddress) {
+        return res.status(400).json({ message: "Email address required" });
       }
 
-      emailService.updateCredentials(emailAddress, emailPassword);
-      const isConnected = await emailService.testConnection();
-      
-      if (isConnected) {
-        await emailService.sendTestEmail(emailAddress);
-        res.json({ success: true, message: "Test email sent successfully" });
+      // Try EmailJS first if configured
+      if (emailJSService.isConfigured()) {
+        await emailJSService.sendTestEmail(emailAddress);
+        res.json({ success: true, message: "Test email sent successfully via EmailJS" });
+      } else if (emailPassword) {
+        // Fallback to Gmail SMTP
+        emailService.updateCredentials(emailAddress, emailPassword);
+        const isConnected = await emailService.testConnection();
+        
+        if (isConnected) {
+          await emailService.sendTestEmail(emailAddress);
+          res.json({ success: true, message: "Test email sent successfully via Gmail" });
+        } else {
+          res.status(400).json({ success: false, message: "Gmail configuration test failed" });
+        }
       } else {
-        res.status(400).json({ success: false, message: "Email configuration test failed" });
+        res.status(400).json({ success: false, message: "EmailJS not configured and no Gmail password provided" });
       }
     } catch (error) {
       console.error('Error testing email:', error);

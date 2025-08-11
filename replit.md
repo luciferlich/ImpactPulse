@@ -2,6 +2,12 @@
 
 μ.a² is a real-time financial news tracking application that monitors high-impact cryptocurrency and forex news with AI-powered sentiment analysis. The system aggregates news from multiple sources (News API, Twitter), analyzes sentiment and impact levels, and delivers instant alerts via email and browser notifications. It's designed as a comprehensive financial intelligence platform for tracking market-moving events.
 
+## Recent Updates (Aug 11, 2025)
+- Added EmailJS integration for easier email notifications without app passwords
+- Implemented theme toggle with custom μ.a² logos (dark/light mode switching)
+- Enhanced email notification system with dual providers (EmailJS + Gmail SMTP fallback)
+- Updated UI with mathematical design theme and equation overlays
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.

@@ -3,6 +3,7 @@ import { NewsService } from './newsService';
 import { TwitterService } from './twitterService';
 import { SentimentService } from './sentimentService';
 import { EmailService } from './emailService';
+import { EmailJSService } from './emailJSService';
 import { storage } from '../storage';
 
 export class SchedulerService {
@@ -10,6 +11,7 @@ export class SchedulerService {
   private twitterService: TwitterService;
   private sentimentService: SentimentService;
   private emailService: EmailService;
+  private emailJSService: EmailJSService;
   private isRunning = false;
 
   constructor() {
@@ -17,6 +19,7 @@ export class SchedulerService {
     this.twitterService = new TwitterService();
     this.sentimentService = new SentimentService();
     this.emailService = new EmailService();
+    this.emailJSService = new EmailJSService();
   }
 
   start() {
@@ -147,11 +150,18 @@ export class SchedulerService {
 
   private async sendNotifications(alert: any, settings: any): Promise<void> {
     try {
-      // Send email notification
-      if (settings.emailEnabled && settings.emailAddress && settings.emailPassword) {
-        this.emailService.updateCredentials(settings.emailAddress, settings.emailPassword);
-        await this.emailService.sendAlert(alert);
-        console.log(`Email notification sent for alert: ${alert.title}`);
+      // Send email notification via EmailJS or Gmail
+      if (settings.emailEnabled) {
+        if (this.emailJSService.isConfigured() && settings.emailAddress) {
+          // Use EmailJS if configured
+          await this.emailJSService.sendAlert(alert, settings.emailAddress);
+          console.log(`EmailJS notification sent for alert: ${alert.title}`);
+        } else if (settings.emailAddress && settings.emailPassword) {
+          // Fallback to Gmail SMTP
+          this.emailService.updateCredentials(settings.emailAddress, settings.emailPassword);
+          await this.emailService.sendAlert(alert);
+          console.log(`Email notification sent for alert: ${alert.title}`);
+        }
       }
 
       await storage.markAlertProcessed(alert.id);
